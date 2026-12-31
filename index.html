@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VectorForge | Bitmap-to-SVG Logo and Sketch Tracer</title>
+    <meta name="description" content="Convert PNG, JPG, and WebP logos or sketches into clean editable SVG paths directly in your browser. Zero uploads, B/W trace, multi-color posterize, and live palette recoloring.">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/theme.css">
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-[#FFC93C] selection:text-[#2B2D31]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-7">
+        <!-- Header -->
+        <header class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-[#383A40] pb-5 mb-6">
+            <div>
+                <div class="inline-flex items-center gap-2 bg-[#232529] border border-[#383A40] rounded-full px-3 py-1 mb-2.5">
+                    <span class="bg-[#D9DADC] text-[#2B2D31] text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full">SVG</span>
+                    <span class="text-xs text-[#D9DADC]">Zero uploads, local tracing, editable paths</span>
+                </div>
+                <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    Vector<span class="bg-[#FFC93C] text-[#2B2D31] px-2 py-0.5 rounded-md ml-0.5">Forge</span>
+                </h1>
+                <p class="text-[#94969C] mt-1.5 text-sm sm:text-base">
+                    Trace flat logos, monograms, and ink sketches into crisp scalable SVG vectors right in your browser.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+                <span id="engine-badge" class="bg-[#232529] border border-[#383A40] px-3 py-2 rounded-lg text-[#D9DADC]">Engine: Checking...</span>
+                <span id="status-badge" class="bg-[#232529] border border-[#383A40] px-3 py-2 rounded-lg text-[#FFC93C] font-semibold">Ready</span>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- Left Column: Input & Tracing Controls -->
+            <div class="lg:col-span-5 space-y-5">
+                <!-- 1. Input Image -->
+                <section class="bg-[#232529] border border-[#383A40] rounded-xl p-5 space-y-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-white">1. Source Image</h2>
+                        <span id="image-meta" class="text-[11px] font-mono text-[#94969C]">Sample loaded</span>
+                    </div>
+
+                    <div id="drop-zone" class="border-2 border-dashed border-[#383A40] hover:border-[#FFC93C] bg-[#1E2024] rounded-xl p-5 text-center transition-colors cursor-pointer space-y-2">
+                        <input id="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" class="hidden" />
+                        <p class="text-sm font-bold text-white">Drop PNG, JPG, or WebP here</p>
+                        <p class="text-xs text-[#94969C]">Click to browse or paste from clipboard (Ctrl+V)</p>
+                        <div class="pt-1">
+                            <button id="btn-pick-file" type="button" class="px-4 py-1.5 rounded-lg bg-[#FFC93C] hover:bg-[#FFD566] text-[#2B2D31] text-xs font-extrabold uppercase tracking-wider transition-colors">
+                                Select Image
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#94969C]">Try a Sample</span>
+                        <div id="sample-buttons" class="grid grid-cols-3 gap-2">
+                            <button type="button" data-sample="crest" class="sample-btn px-2.5 py-2 rounded-lg bg-[#1E2024] hover:bg-[#383A40] border border-[#FFC93C] text-[11px] font-semibold text-white transition-colors">Mono Crest</button>
+                            <button type="button" data-sample="badge" class="sample-btn px-2.5 py-2 rounded-lg bg-[#1E2024] hover:bg-[#383A40] border border-[#383A40] text-[11px] font-semibold text-[#D9DADC] transition-colors">Color Badge</button>
+                            <button type="button" data-sample="botanical" class="sample-btn px-2.5 py-2 rounded-lg bg-[#1E2024] hover:bg-[#383A40] border border-[#383A40] text-[11px] font-semibold text-[#D9DADC] transition-colors">Ink Sketch</button>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 border-t border-[#383A40]">
+                        <div class="flex justify-between text-[11px] font-mono text-[#94969C] mb-1">
+                            <span>Max Trace Resolution</span>
+                            <span id="lbl-max-dim" class="text-[#FFC93C]">640px</span>
+                        </div>
+                        <input id="opt-max-dim" type="range" min="256" max="1200" step="64" value="640" class="w-full cursor-pointer" />
+                    </div>
+                </section>
+
+                <!-- 2. Trace Settings -->
+                <section class="bg-[#232529] border border-[#383A40] rounded-xl p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#383A40] pb-3.5">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-white">2. Trace Settings</h2>
+                        <div class="inline-flex bg-[#1E2024] border border-[#383A40] rounded-lg p-0.5">
+                            <button type="button" data-mode="bw" class="mode-btn px-3 py-1 rounded-md bg-[#FFC93C] text-[#2B2D31] text-xs font-bold transition-colors">B/W Logo</button>
+                            <button type="button" data-mode="color" class="mode-btn px-3 py-1 rounded-md text-[#D9DADC] hover:text-white text-xs font-semibold transition-colors">Color Posterize</button>
+                        </div>
+                    </div>
+
+                    <!-- B/W Controls -->
+                    <div id="bw-controls" class="space-y-3.5">
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-[#94969C] mb-1">
+                                <span>Threshold</span>
+                                <span id="lbl-threshold" class="text-[#FFC93C]">140</span>
+                            </div>
+                            <input id="opt-threshold" type="range" min="1" max="254" value="140" class="w-full cursor-pointer" />
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <label class="flex items-center gap-2 cursor-pointer text-xs text-[#D9DADC]">
+                                <input id="opt-invert" type="checkbox" />
+                                <span>Invert (Trace Light Shapes)</span>
+                            </label>
+                            <div class="flex items-center gap-2 bg-[#1E2024] border border-[#383A40] rounded-lg px-2.5 py-1.5">
+                                <span class="text-[10px] font-semibold uppercase text-[#94969C]">Fill</span>
+                                <input id="opt-bw-fg" type="color" value="#111827" class="w-6 h-5" />
+                                <span id="lbl-bw-fg" class="text-[11px] font-mono text-white">#111827</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Posterize Controls -->
+                    <div id="color-controls" class="hidden space-y-3.5">
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-[#94969C] mb-1">
+                                <span>Palette Colors</span>
+                                <span id="lbl-color-count" class="text-[#FFC93C]">4</span>
+                            </div>
+                            <input id="opt-color-count" type="range" min="2" max="8" step="1" value="4" class="w-full cursor-pointer" />
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label for="opt-stack-mode" class="block text-[10px] font-semibold uppercase tracking-wider text-[#94969C] mb-1">Layer Stacking</label>
+                                <select id="opt-stack-mode" class="w-full bg-[#1E2024] border border-[#383A40] rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#FFC93C]">
+                                    <option value="stacked" selected>Stacked (No Gaps)</option>
+                                    <option value="cutout">Cutout (Flat Layers)</option>
+                                </select>
+                            </div>
+                            <div class="flex flex-col justify-end gap-1.5">
+                                <label class="flex items-center gap-2 cursor-pointer text-xs text-[#D9DADC]">
+                                    <input id="opt-remove-bg" type="checkbox" checked />
+                                    <span>Auto-Remove Border BG</span>
+                                </label>
+                                <label class="flex items-center gap-2 cursor-pointer text-xs text-[#D9DADC]">
+                                    <input id="opt-smooth-noise" type="checkbox" />
+                                    <span>Smooth JPEG Noise</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shared Curve Sliders -->
+                    <div class="pt-3 border-t border-[#383A40] space-y-3">
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-[#94969C] mb-1">
+                                <span>Turd Size (Noise Reduction)</span>
+                                <span id="lbl-turd" class="text-[#FFC93C]">4</span>
+                            </div>
+                            <input id="opt-turd" type="range" min="0" max="40" step="1" value="4" class="w-full cursor-pointer" />
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-[#94969C] mb-1">
+                                <span>Alpha Max (Corner Rounding)</span>
+                                <span id="lbl-alpha" class="text-[#FFC93C]">1.00</span>
+                            </div>
+                            <input id="opt-alpha" type="range" min="0" max="1.33" step="0.05" value="1.00" class="w-full cursor-pointer" />
+                        </div>
+
+                        <div>
+                            <div class="flex justify-between text-[11px] font-mono text-[#94969C] mb-1">
+                                <span>Opt Tolerance (Curve Smoothing)</span>
+                                <span id="lbl-tolerance" class="text-[#FFC93C]">0.25</span>
+                            </div>
+                            <input id="opt-tolerance" type="range" min="0.05" max="1.00" step="0.05" value="0.25" class="w-full cursor-pointer" />
+                        </div>
+                    </div>
+
+                    <!-- Output BG & Engine -->
+                    <div class="pt-3 border-t border-[#383A40] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="opt-engine" class="block text-[10px] font-semibold uppercase tracking-wider text-[#94969C] mb-1">Tracer Engine</label>
+                            <select id="opt-engine" class="w-full bg-[#1E2024] border border-[#383A40] rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#FFC93C]">
+                                <option value="auto" selected>Auto (WASM + JS Fallback)</option>
+                                <option value="wasm">Potrace WASM (CDN)</option>
+                                <option value="js">Built-in JS (Offline)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="opt-bg-mode" class="block text-[10px] font-semibold uppercase tracking-wider text-[#94969C] mb-1">SVG Background</label>
+                            <div class="flex items-center gap-2">
+                                <select id="opt-bg-mode" class="flex-1 min-w-0 bg-[#1E2024] border border-[#383A40] rounded-lg px-2.5 py-2 text-xs text-white focus:outline-none focus:border-[#FFC93C]">
+                                    <option value="transparent" selected>Transparent</option>
+                                    <option value="solid">Solid Color</option>
+                                </select>
+                                <div id="bg-color-wrap" class="hidden shrink-0">
+                                    <input id="opt-bg-color" type="color" value="#FFFFFF" class="w-8 h-8" />
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. Extracted Palette -->
+                <section id="palette-section" class="bg-[#232529] border border-[#383A40] rounded-xl p-5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h2 class="text-xs font-bold uppercase tracking-wider text-white">3. Vector Layers and Palette</h2>
+                        <button id="btn-copy-palette" type="button" class="text-[11px] font-mono text-[#FFC93C] hover:underline">Copy CSS Palette</button>
+                    </div>
+                    <p class="text-[11px] text-[#94969C]">Click a swatch to recolor instantly without re-tracing, or click a hex code to copy it.</p>
+                    <div id="palette-list" class="space-y-2"></div>
+                </section>
+            </div>
+
+            <!-- Right Column: Live Stage & Export -->
+            <div class="lg:col-span-7 lg:sticky lg:top-6 space-y-4">
+                <section class="bg-[#232529] border border-[#383A40] rounded-xl p-5 space-y-4">
+                    <!-- Stage Toolbar -->
+                    <div class="flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="inline-flex flex-wrap bg-[#1E2024] border border-[#383A40] rounded-lg p-0.5">
+                            <button type="button" data-view="split" class="view-tab px-2.5 py-1.5 rounded-md bg-[#FFC93C] text-[#2B2D31] text-xs font-bold transition-colors">Split Compare</button>
+                            <button type="button" data-view="vector" class="view-tab px-2.5 py-1.5 rounded-md text-[#D9DADC] hover:text-white text-xs font-semibold transition-colors">Vector SVG</button>
+                            <button type="button" data-view="original" class="view-tab px-2.5 py-1.5 rounded-md text-[#D9DADC] hover:text-white text-xs font-semibold transition-colors">Original</button>
+                            <button type="button" data-view="wireframe" class="view-tab px-2.5 py-1.5 rounded-md text-[#D9DADC] hover:text-white text-xs font-semibold transition-colors">Wireframe</button>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <div class="inline-flex bg-[#1E2024] border border-[#383A40] rounded-lg p-0.5">
+                                <button type="button" data-stage-bg="checker" title="Checkerboard" class="stage-bg-btn w-6 h-6 rounded checkerboard border border-[#FFC93C]"></button>
+                                <button type="button" data-stage-bg="dark" title="Dark Backdrop" class="stage-bg-btn w-6 h-6 rounded bg-[#141518] border border-transparent"></button>
+                                <button type="button" data-stage-bg="light" title="Light Backdrop" class="stage-bg-btn w-6 h-6 rounded bg-[#FFFFFF] border border-transparent"></button>
+                            </div>
+                            <div class="inline-flex items-center bg-[#1E2024] border border-[#383A40] rounded-lg text-[11px] font-mono">
+                                <button id="btn-zoom-out" type="button" class="px-2 py-1 text-[#D9DADC] hover:text-white">-</button>
+                                <span id="lbl-zoom" class="px-1.5 text-[#FFC93C]">100%</span>
+                                <button id="btn-zoom-in" type="button" class="px-2 py-1 text-[#D9DADC] hover:text-white">+</button>
+                                <button id="btn-zoom-fit" type="button" class="px-2 py-1 border-l border-[#383A40] text-[#94969C] hover:text-white">Fit</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Preview Canvas Viewport -->
+                    <div id="stage-viewport" class="checkerboard border border-[#383A40] rounded-xl overflow-auto min-h-[340px] max-h-[540px] flex items-center justify-center p-4">
+                        <div id="stage-inner" class="relative select-none shadow-2xl rounded-sm overflow-hidden shrink-0" style="width: 440px; height: 440px;">
+                            <canvas id="original-canvas" class="absolute inset-0 w-full h-full block"></canvas>
+                            <div id="vector-layer" class="absolute inset-0 w-full h-full"></div>
+                            <div id="split-divider" class="split-divider absolute inset-y-0 z-20 cursor-ew-resize touch-none" style="left: 50%;">
+                                <div class="split-line"></div>
+                                <div class="split-knob">
+                                    <span>&lt;&gt;</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stats Bar -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center font-mono">
+                        <div class="bg-[#1E2024] border border-[#383A40] rounded-lg py-2 px-2.5">
+                            <span class="block text-[10px] text-[#94969C] uppercase">Paths</span>
+                            <span id="stat-paths" class="text-xs font-bold text-white">0</span>
+                        </div>
+                        <div class="bg-[#1E2024] border border-[#383A40] rounded-lg py-2 px-2.5">
+                            <span class="block text-[10px] text-[#94969C] uppercase">SVG Size</span>
+                            <span id="stat-size" class="text-xs font-bold text-[#FFC93C]">0 KB</span>
+                        </div>
+                        <div class="bg-[#1E2024] border border-[#383A40] rounded-lg py-2 px-2.5">
+                            <span class="block text-[10px] text-[#94969C] uppercase">ViewBox</span>
+                            <span id="stat-dims" class="text-xs font-bold text-white">0x0</span>
+                        </div>
+                        <div class="bg-[#1E2024] border border-[#383A40] rounded-lg py-2 px-2.5">
+                            <span class="block text-[10px] text-[#94969C] uppercase">Active Engine</span>
+                            <span id="stat-engine" class="text-xs font-bold text-[#D9DADC]">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Export Controls -->
+                    <div class="pt-3 border-t border-[#383A40] space-y-2.5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <button id="btn-dl-svg" type="button" class="px-4 py-2.5 rounded-lg bg-[#FFC93C] hover:bg-[#FFD566] text-[#2B2D31] text-xs font-extrabold uppercase tracking-wider transition-colors">
+                                Download SVG
+                            </button>
+                            <button id="btn-copy-svg" type="button" class="px-4 py-2.5 rounded-lg bg-[#2B2D31] hover:bg-[#383A40] border border-[#383A40] text-white text-xs font-bold uppercase tracking-wider transition-colors">
+                                Copy SVG Code
+                            </button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                                <select id="opt-png-scale" class="bg-[#1E2024] border border-[#383A40] rounded-lg px-2.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-[#FFC93C]">
+                                    <option value="2" selected>2x PNG</option>
+                                    <option value="4">4x PNG</option>
+                                </select>
+                                <button id="btn-dl-png" type="button" class="flex-1 px-3 py-2 rounded-lg bg-[#1E2024] hover:bg-[#383A40] border border-[#383A40] text-[#D9DADC] text-xs font-semibold transition-colors">
+                                    Export Raster PNG
+                                </button>
+                            </div>
+                            <button id="btn-toggle-code" type="button" class="px-3.5 py-2 rounded-lg bg-[#1E2024] hover:bg-[#383A40] border border-[#383A40] text-[#FFC93C] text-xs font-semibold transition-colors">
+                                View Raw SVG
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Raw SVG Drawer -->
+                    <div id="raw-code-panel" class="hidden pt-3 border-t border-[#383A40] space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-mono uppercase text-[#94969C]">Clean SVG Markup</span>
+                            <button id="btn-copy-raw" type="button" class="text-[11px] font-mono text-[#FFC93C] hover:underline">Copy</button>
+                        </div>
+                        <textarea id="raw-code-output" readonly rows="8" class="w-full bg-[#1E2024] border border-[#383A40] rounded-lg p-3 text-[11px] font-mono text-[#D9DADC] focus:outline-none"></textarea>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-lg bg-[#1E2024] border border-[#FFC93C] text-xs font-semibold text-white shadow-xl"></div>
+
+    <script src="js/samples.js"></script>
+    <script src="js/tracer.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

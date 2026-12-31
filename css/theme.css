@@ -1,0 +1,100 @@
+:root {
+    --bg-main: #2B2D31;
+    --bg-card: #232529;
+    --bg-input: #1E2024;
+    --border-subtle: #383A40;
+    --text-silver: #D9DADC;
+    --text-muted: #94969C;
+    --accent-yellow: #FFC93C;
+    --accent-yellow-hover: #FFD566;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--text-silver);
+}
+
+input[type="range"],
+input[type="checkbox"] {
+    accent-color: #FFC93C;
+}
+
+input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+    border: 1px solid #383A40;
+    border-radius: 5px;
+}
+
+.checkerboard {
+    background-image:
+        linear-gradient(45deg, #2B2D31 25%, transparent 25%),
+        linear-gradient(-45deg, #2B2D31 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2B2D31 75%),
+        linear-gradient(-45deg, transparent 75%, #2B2D31 75%);
+    background-size: 18px 18px;
+    background-position: 0 0, 0 9px, 9px -9px, -9px 0;
+    background-color: #1E2024;
+}
+
+#drop-zone.is-dragover {
+    border-color: #FFC93C;
+    background-color: rgba(255, 201, 60, 0.08);
+}
+
+#vector-layer svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+#vector-layer.is-wireframe svg path {
+    fill: rgba(255, 201, 60, 0.05) !important;
+    stroke: #FFC93C !important;
+    stroke-width: 1px !important;
+    vector-effect: non-scaling-stroke;
+}
+
+/* Split compare handle */
+.split-divider {
+    width: 0;
+}
+
+.split-line {
+    position: absolute;
+    inset-block: 0;
+    left: -1px;
+    width: 2px;
+    background-color: #FFC93C;
+    box-shadow: 0 0 8px rgba(0, 0, 0, 0.65);
+}
+
+.split-knob {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translate(-50%, -50%);
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background-color: #FFC93C;
+    color: #2B2D31;
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    border: 2px solid #232529;
+}
